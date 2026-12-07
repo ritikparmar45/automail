@@ -4,7 +4,6 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
 import LoadingSpinner from './components/LoadingSpinner';
 import DashboardLayout from './layouts/DashboardLayout';
-import LandingPage from './pages/LandingPage';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import DashboardPage from './pages/DashboardPage';
@@ -15,20 +14,6 @@ import CampaignsPage from './pages/CampaignsPage';
 import OutreachTrackerPage from './pages/OutreachTrackerPage';
 import SettingsPage from './pages/SettingsPage';
 
-function HomeGate() {
-  const { isAuthenticated, loading } = useAuth();
-
-  if (loading) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50">
-        <LoadingSpinner label="Loading FounderReach AI..." />
-      </div>
-    );
-  }
-
-  return isAuthenticated ? <Navigate to="/dashboard" replace /> : <LandingPage />;
-}
-
 function PublicOnlyRoute({ children }) {
   const { isAuthenticated, loading } = useAuth();
   if (loading) {
@@ -38,7 +23,7 @@ function PublicOnlyRoute({ children }) {
       </div>
     );
   }
-  return isAuthenticated ? <Navigate to="/dashboard" replace /> : children;
+  return isAuthenticated ? <Navigate to="/" replace /> : children;
 }
 
 export default function App() {
@@ -57,9 +42,6 @@ export default function App() {
           }}
         />
         <Routes>
-          <Route path="/" element={<HomeGate />} />
-          <Route path="/welcome" element={<LandingPage />} />
-
           <Route
             path="/login"
             element={
@@ -77,20 +59,56 @@ export default function App() {
             }
           />
 
-          <Route
-            element={
-              <ProtectedRoute>
-                <DashboardLayout />
-              </ProtectedRoute>
-            }
-          >
-            <Route path="/dashboard" element={<DashboardPage />} />
-            <Route path="/profile" element={<ProfilePage />} />
-            <Route path="/founders" element={<DiscoverFoundersPage />} />
-            <Route path="/founders/:id" element={<FounderProfilePage />} />
-            <Route path="/campaigns" element={<CampaignsPage />} />
-            <Route path="/tracker" element={<OutreachTrackerPage />} />
-            <Route path="/settings" element={<SettingsPage />} />
+          <Route path="/" element={<DashboardLayout />}>
+            <Route index element={<DashboardPage />} />
+            <Route
+              path="profile"
+              element={
+                <ProtectedRoute>
+                  <ProfilePage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="founders"
+              element={
+                <ProtectedRoute>
+                  <DiscoverFoundersPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="founders/:id"
+              element={
+                <ProtectedRoute>
+                  <FounderProfilePage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="campaigns"
+              element={
+                <ProtectedRoute>
+                  <CampaignsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="tracker"
+              element={
+                <ProtectedRoute>
+                  <OutreachTrackerPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="settings"
+              element={
+                <ProtectedRoute>
+                  <SettingsPage />
+                </ProtectedRoute>
+              }
+            />
           </Route>
 
           <Route path="*" element={<Navigate to="/" replace />} />

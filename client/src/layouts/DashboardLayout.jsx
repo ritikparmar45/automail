@@ -18,7 +18,7 @@ import { useAuth } from '../context/AuthContext';
 import ConfirmDialog from '../components/ConfirmDialog';
 
 const NAV_ITEMS = [
-  { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, end: true },
+  { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
   { to: '/profile', label: 'My Profile', icon: User },
   { to: '/founders', label: 'Discover Founders', icon: Compass },
   { to: '/campaigns', label: 'My Campaigns', icon: Sparkles },
@@ -27,7 +27,7 @@ const NAV_ITEMS = [
 ];
 
 export default function DashboardLayout() {
-  const { user, logout } = useAuth();
+  const { user, isAuthenticated, logout } = useAuth();
   const navigate = useNavigate();
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -49,7 +49,7 @@ export default function DashboardLayout() {
   const handleConfirmLogout = () => {
     setLogoutConfirmOpen(false);
     logout();
-    navigate('/login');
+    navigate('/');
   };
 
   const initials = (user?.name || 'U')
@@ -75,7 +75,7 @@ export default function DashboardLayout() {
         }`}
       >
         <div className="flex h-16 items-center justify-between border-b border-slate-200 px-5">
-          <Link to="/dashboard" className="flex items-center gap-2.5">
+          <Link to="/" className="flex items-center gap-2.5">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-600 text-white shadow-sm">
               <Send className="h-4 w-4" />
             </div>
@@ -156,124 +156,139 @@ export default function DashboardLayout() {
             </form>
           </div>
 
-          <div className="flex items-center gap-2">
-            {/* Notification Bell */}
-            <div className="relative">
-              <button
-                type="button"
-                onClick={() => {
-                  setShowNotifications((prev) => !prev);
-                  setShowUserMenu(false);
-                }}
-                className="relative rounded-lg border border-slate-200 bg-white p-2 text-slate-600 hover:bg-slate-50"
-                title="Notifications"
-              >
-                <Bell className="h-4 w-4" />
-                <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-blue-600" />
-              </button>
+          {isAuthenticated ? (
+            <div className="flex items-center gap-2">
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowNotifications((prev) => !prev);
+                    setShowUserMenu(false);
+                  }}
+                  className="relative rounded-lg border border-slate-200 bg-white p-2 text-slate-600 hover:bg-slate-50"
+                  title="Notifications"
+                >
+                  <Bell className="h-4 w-4" />
+                  <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-blue-600" />
+                </button>
 
-              {showNotifications && (
-                <div className="absolute right-0 mt-2 w-80 rounded-xl border border-slate-200 bg-white p-4 shadow-lg">
-                  <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-                    <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                      Workspace Tips
-                    </h4>
+                {showNotifications && (
+                  <div className="absolute right-0 mt-2 w-80 rounded-xl border border-slate-200 bg-white p-4 shadow-lg">
+                    <div className="flex items-center justify-between border-b border-slate-100 pb-2">
+                      <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                        Workspace Tips
+                      </h4>
+                      <button
+                        type="button"
+                        onClick={() => setShowNotifications(false)}
+                        className="text-xs text-slate-400 hover:text-slate-600"
+                      >
+                        Close
+                      </button>
+                    </div>
+                    <ul className="mt-3 space-y-2.5 text-xs text-slate-600">
+                      <li className="rounded-lg bg-slate-50 p-2.5">
+                        Upload your PDF resume in{' '}
+                        <Link
+                          to="/profile"
+                          onClick={() => setShowNotifications(false)}
+                          className="font-semibold text-blue-600 hover:underline"
+                        >
+                          My Profile
+                        </Link>{' '}
+                        to unlock accurate match scores.
+                      </li>
+                      <li className="rounded-lg bg-slate-50 p-2.5">
+                        Configure Ollama or SMTP anytime inside{' '}
+                        <Link
+                          to="/settings"
+                          onClick={() => setShowNotifications(false)}
+                          className="font-semibold text-blue-600 hover:underline"
+                        >
+                          Settings
+                        </Link>
+                        .
+                      </li>
+                    </ul>
+                  </div>
+                )}
+              </div>
+
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowUserMenu((prev) => !prev);
+                    setShowNotifications(false);
+                  }}
+                  className="flex items-center gap-2.5 rounded-lg border border-slate-200 bg-white py-1.5 pl-2 pr-3 text-left hover:bg-slate-50"
+                >
+                  <div className="flex h-7 w-7 items-center justify-center rounded-full bg-blue-600 text-xs font-semibold text-white">
+                    {initials || 'U'}
+                  </div>
+                  <div className="hidden sm:block">
+                    <p className="text-xs font-semibold leading-none text-slate-900">
+                      {user?.name || 'User'}
+                    </p>
+                    <p className="mt-0.5 text-[11px] leading-none text-slate-500">
+                      {user?.email || ''}
+                    </p>
+                  </div>
+                </button>
+
+                {showUserMenu && (
+                  <div className="absolute right-0 mt-2 w-56 rounded-xl border border-slate-200 bg-white py-1.5 shadow-lg">
+                    <div className="border-b border-slate-100 px-3.5 py-2 sm:hidden">
+                      <p className="text-xs font-semibold text-slate-900">{user?.name}</p>
+                      <p className="text-[11px] text-slate-500">{user?.email}</p>
+                    </div>
+                    <Link
+                      to="/profile"
+                      onClick={() => setShowUserMenu(false)}
+                      className="flex items-center gap-2 px-3.5 py-2 text-sm text-slate-700 hover:bg-slate-50"
+                    >
+                      <User className="h-4 w-4 text-slate-400" />
+                      My Profile
+                    </Link>
+                    <Link
+                      to="/settings"
+                      onClick={() => setShowUserMenu(false)}
+                      className="flex items-center gap-2 px-3.5 py-2 text-sm text-slate-700 hover:bg-slate-50"
+                    >
+                      <Settings className="h-4 w-4 text-slate-400" />
+                      Settings
+                    </Link>
                     <button
                       type="button"
-                      onClick={() => setShowNotifications(false)}
-                      className="text-xs text-slate-400 hover:text-slate-600"
+                      onClick={() => {
+                        setShowUserMenu(false);
+                        setLogoutConfirmOpen(true);
+                      }}
+                      className="flex w-full items-center gap-2 px-3.5 py-2 text-left text-sm text-red-600 hover:bg-red-50"
                     >
-                      Close
+                      <LogOut className="h-4 w-4" />
+                      Log out
                     </button>
                   </div>
-                  <ul className="mt-3 space-y-2.5 text-xs text-slate-600">
-                    <li className="rounded-lg bg-slate-50 p-2.5">
-                      Upload your PDF resume in{' '}
-                      <Link
-                        to="/profile"
-                        onClick={() => setShowNotifications(false)}
-                        className="font-semibold text-blue-600 hover:underline"
-                      >
-                        My Profile
-                      </Link>{' '}
-                      to unlock accurate match scores.
-                    </li>
-                    <li className="rounded-lg bg-slate-50 p-2.5">
-                      Configure Ollama or SMTP anytime inside{' '}
-                      <Link
-                        to="/settings"
-                        onClick={() => setShowNotifications(false)}
-                        className="font-semibold text-blue-600 hover:underline"
-                      >
-                        Settings
-                      </Link>
-                      .
-                    </li>
-                  </ul>
-                </div>
-              )}
+                )}
+              </div>
             </div>
-
-            {/* User Menu */}
-            <div className="relative">
-              <button
-                type="button"
-                onClick={() => {
-                  setShowUserMenu((prev) => !prev);
-                  setShowNotifications(false);
-                }}
-                className="flex items-center gap-2.5 rounded-lg border border-slate-200 bg-white py-1.5 pl-2 pr-3 text-left hover:bg-slate-50"
+          ) : (
+            <div className="flex items-center gap-2">
+              <Link
+                to="/login"
+                className="rounded-lg border border-slate-200 bg-white px-3.5 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
               >
-                <div className="flex h-7 w-7 items-center justify-center rounded-full bg-blue-600 text-xs font-semibold text-white">
-                  {initials || 'U'}
-                </div>
-                <div className="hidden sm:block">
-                  <p className="text-xs font-semibold text-slate-900 leading-none">
-                    {user?.name || 'User'}
-                  </p>
-                  <p className="mt-0.5 text-[11px] text-slate-500 leading-none">
-                    {user?.email || ''}
-                  </p>
-                </div>
-              </button>
-
-              {showUserMenu && (
-                <div className="absolute right-0 mt-2 w-56 rounded-xl border border-slate-200 bg-white py-1.5 shadow-lg">
-                  <div className="border-b border-slate-100 px-3.5 py-2 sm:hidden">
-                    <p className="text-xs font-semibold text-slate-900">{user?.name}</p>
-                    <p className="text-[11px] text-slate-500">{user?.email}</p>
-                  </div>
-                  <Link
-                    to="/profile"
-                    onClick={() => setShowUserMenu(false)}
-                    className="flex items-center gap-2 px-3.5 py-2 text-sm text-slate-700 hover:bg-slate-50"
-                  >
-                    <User className="h-4 w-4 text-slate-400" />
-                    My Profile
-                  </Link>
-                  <Link
-                    to="/settings"
-                    onClick={() => setShowUserMenu(false)}
-                    className="flex items-center gap-2 px-3.5 py-2 text-sm text-slate-700 hover:bg-slate-50"
-                  >
-                    <Settings className="h-4 w-4 text-slate-400" />
-                    Settings
-                  </Link>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setShowUserMenu(false);
-                      setLogoutConfirmOpen(true);
-                    }}
-                    className="flex w-full items-center gap-2 px-3.5 py-2 text-left text-sm text-red-600 hover:bg-red-50"
-                  >
-                    <LogOut className="h-4 w-4" />
-                    Log out
-                  </button>
-                </div>
-              )}
+                Sign In
+              </Link>
+              <Link
+                to="/register"
+                className="rounded-lg bg-blue-600 px-3.5 py-1.5 text-sm font-semibold text-white hover:bg-blue-700"
+              >
+                Sign Up
+              </Link>
             </div>
-          </div>
+          )}
         </header>
 
         {/* Page Body */}

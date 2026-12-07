@@ -4,35 +4,210 @@ import toast from 'react-hot-toast';
 import {
   ArrowRight,
   Bookmark,
+  Building2,
   Compass,
   FileText,
   Mail,
   Send,
+  ShieldCheck,
   Sparkles,
   TestTube2,
   UserCheck,
 } from 'lucide-react';
 import api from '../services/api';
+import { useAuth } from '../context/AuthContext';
 import LoadingSpinner from '../components/LoadingSpinner';
 import EmptyState from '../components/EmptyState';
 import {
+  EmailVerificationBadge,
   MatchScoreBadge,
   OutreachStatusBadge,
   RecordTypeBadge,
 } from '../components/Badges';
 import { formatDate, getErrorMessage, OUTREACH_STATUSES } from '../utils/formatters';
 
-export default function DashboardPage() {
+function PublicDashboard() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     api
-      .get('/dashboard/stats')
+      .get('/dashboard/public')
       .then((res) => setData(res.data))
       .catch((error) => toast.error(getErrorMessage(error, 'Failed to load dashboard')))
       .finally(() => setLoading(false));
   }, []);
+
+  if (loading) {
+    return <LoadingSpinner label="Loading dashboard..." />;
+  }
+
+  const stats = data?.stats || {};
+  const founders = data?.founders || [];
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Dashboard</h1>
+          <p className="mt-1 text-sm text-slate-500">
+            Browse Indian startup founders and outreach tools. Sign in to personalize matches and save drafts.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Link
+            to="/login"
+            className="rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+          >
+            Sign In
+          </Link>
+          <Link
+            to="/register"
+            className="rounded-lg bg-blue-600 px-3.5 py-2 text-sm font-semibold text-white hover:bg-blue-700"
+          >
+            Create Account
+          </Link>
+        </div>
+      </div>
+
+      {/* Simple Summary Cards */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-medium text-slate-500">Startups in Database</span>
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+              <Building2 className="h-4 w-4" />
+            </div>
+          </div>
+          <p className="mt-3 text-2xl font-bold text-slate-900">{stats.totalStartups ?? 0}</p>
+        </div>
+
+        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-medium text-slate-500">Founders Listed</span>
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
+              <Compass className="h-4 w-4" />
+            </div>
+          </div>
+          <p className="mt-3 text-2xl font-bold text-slate-900">{stats.totalFounders ?? 0}</p>
+        </div>
+
+        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-medium text-slate-500">Verified Public Records</span>
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
+              <ShieldCheck className="h-4 w-4" />
+            </div>
+          </div>
+          <p className="mt-3 text-2xl font-bold text-slate-900">{stats.verifiedCount ?? 0}</p>
+        </div>
+      </div>
+
+      {/* Founders Directory Table */}
+      <div className="rounded-xl border border-slate-200 bg-white shadow-xs">
+        <div className="flex flex-col justify-between gap-2 border-b border-slate-200 px-5 py-4 sm:flex-row sm:items-center">
+          <div>
+            <h2 className="text-base font-semibold text-slate-900">Indian Startup Founders</h2>
+            <p className="text-xs text-slate-500">
+              Sign in to calculate resume match scores, shortlist founders, and generate cold emails.
+            </p>
+          </div>
+          <Link
+            to="/register"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:underline"
+          >
+            Get started
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+
+        {founders.length === 0 ? (
+          <div className="p-6">
+            <EmptyState
+              icon={Compass}
+              title="No founders found yet"
+              description="Sign in to add or import startups and founders."
+            />
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase text-slate-500">
+                <tr>
+                  <th className="px-5 py-3">Founder</th>
+                  <th className="px-5 py-3">Company & Industry</th>
+                  <th className="px-5 py-3">Location</th>
+                  <th className="px-5 py-3">Skills</th>
+                  <th className="px-5 py-3">Record</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {founders.map((founder) => (
+                  <tr key={founder._id} className="hover:bg-slate-50/70">
+                    <td className="px-5 py-3">
+                      <p className="font-semibold text-slate-900">{founder.fullName}</p>
+                      <p className="text-xs text-slate-500">{founder.designation}</p>
+                    </td>
+                    <td className="px-5 py-3">
+                      <p className="font-medium text-slate-800">{founder.company}</p>
+                      <p className="text-xs text-slate-500">{founder.industry}</p>
+                    </td>
+                    <td className="px-5 py-3 text-xs text-slate-600">{founder.location}</td>
+                    <td className="px-5 py-3">
+                      <div className="flex flex-wrap gap-1">
+                        {(founder.skills || []).map((skill) => (
+                          <span
+                            key={skill}
+                            className="rounded bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600"
+                          >
+                            {skill}
+                          </span>
+                        ))}
+                      </div>
+                    </td>
+                    <td className="px-5 py-3">
+                      <div className="flex flex-col items-start gap-1">
+                        <RecordTypeBadge recordType={founder.recordType} />
+                        <EmailVerificationBadge status={founder.emailVerificationStatus} />
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export default function DashboardPage() {
+  const { isAuthenticated, loading: authLoading } = useAuth();
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (authLoading || !isAuthenticated) {
+      setLoading(false);
+      return;
+    }
+
+    setLoading(true);
+    api
+      .get('/dashboard/stats')
+      .then((res) => setData(res.data))
+      .catch((error) => toast.error(getErrorMessage(error, 'Failed to load dashboard')))
+      .finally(() => setLoading(false));
+  }, [authLoading, isAuthenticated]);
+
+  if (authLoading) {
+    return <LoadingSpinner label="Loading workspace..." />;
+  }
+
+  if (!isAuthenticated) {
+    return <PublicDashboard />;
+  }
 
   if (loading) {
     return <LoadingSpinner label="Loading your outreach dashboard..." />;
@@ -85,7 +260,7 @@ export default function DashboardPage() {
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">Dashboard</h1>
           <p className="mt-1 text-sm text-slate-500">
-            Live overview of your startup founder matching and cold outreach pipeline.
+            Overview of your startup founder matching and cold outreach pipeline.
           </p>
         </div>
         <div className="flex flex-wrap gap-2.5">

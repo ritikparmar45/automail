@@ -1,9 +1,48 @@
 const Founder = require('../models/Founder');
+const Startup = require('../models/Startup');
 const Outreach = require('../models/Outreach');
 const { OUTREACH_STATUSES } = require('../models/Outreach');
 const Profile = require('../models/Profile');
 const User = require('../models/User');
 const { calculateFounderMatch } = require('../services/matchingService');
+
+const getPublicOverview = async (req, res, next) => {
+  try {
+    const [totalStartups, totalFounders, founders] = await Promise.all([
+      Startup.countDocuments(),
+      Founder.countDocuments(),
+      Founder.find({})
+        .populate('startupId', 'companyName industry location companySize website')
+        .sort({ createdAt: -1 })
+        .limit(12),
+    ]);
+
+    const verifiedCount = founders.filter((f) => f.recordType === 'verified').length;
+
+    const publicFounders = founders.map((founder) => ({
+      _id: founder._id,
+      fullName: founder.fullName,
+      designation: founder.designation,
+      company: founder.company,
+      industry: founder.startupId?.industry || 'Startup',
+      location: founder.startupId?.location || 'Unknown',
+      emailVerificationStatus: founder.emailVerificationStatus,
+      recordType: founder.recordType,
+      skills: (founder.skills || []).slice(0, 4),
+    }));
+
+    return res.json({
+      stats: {
+        totalStartups,
+        totalFounders,
+        verifiedCount,
+      },
+      founders: publicFounders,
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
 
 const getDashboardStats = async (req, res, next) => {
   try {
@@ -98,4 +137,4 @@ const getDashboardStats = async (req, res, next) => {
   }
 };
 
-module.exports = { getDashboardStats };
+module.exports = { getPublicOverview, getDashboardStats };
