@@ -37,14 +37,19 @@ export default function LoginPage() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-12">
       <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
-        <div className="mb-6 flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-600 text-white">
-            <Send className="h-4 w-4" />
-          </div>
-          <div>
-            <h1 className="text-lg font-bold text-slate-900">FounderReach AI</h1>
-            <p className="text-xs text-slate-500">Indian Startup Founder Outreach</p>
-          </div>
+        <div className="mb-6 flex items-center justify-between gap-2.5">
+          <Link to="/" className="flex items-center gap-2.5">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-600 text-white">
+              <Send className="h-4 w-4" />
+            </div>
+            <div>
+              <h1 className="text-lg font-bold text-slate-900">FounderReach AI</h1>
+              <p className="text-xs text-slate-500">Indian Startup Founder Outreach</p>
+            </div>
+          </Link>
+          <Link to="/" className="text-xs font-medium text-slate-500 hover:text-slate-800">
+            Home
+          </Link>
         </div>
 
         <h2 className="text-xl font-semibold text-slate-900">Sign in to your account</h2>

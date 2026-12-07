@@ -18,7 +18,7 @@ import { useAuth } from '../context/AuthContext';
 import ConfirmDialog from '../components/ConfirmDialog';
 
 const NAV_ITEMS = [
-  { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
+  { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, end: true },
   { to: '/profile', label: 'My Profile', icon: User },
   { to: '/founders', label: 'Discover Founders', icon: Compass },
   { to: '/campaigns', label: 'My Campaigns', icon: Sparkles },
@@ -75,7 +75,7 @@ export default function DashboardLayout() {
         }`}
       >
         <div className="flex h-16 items-center justify-between border-b border-slate-200 px-5">
-          <Link to="/" className="flex items-center gap-2.5">
+          <Link to="/dashboard" className="flex items-center gap-2.5">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-600 text-white shadow-sm">
               <Send className="h-4 w-4" />
             </div>
