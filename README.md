@@ -195,19 +195,20 @@ Open `http://localhost:5173` in your browser.
 
 ## Deploying to Vercel
 
-This repository is pre-configured for **single-project Vercel deployment** (React Vite SPA + Express Serverless API on the same domain) via [vercel.json](vercel.json) and [api/index.js](api/index.js).
+This repository is configured for **Vercel Multi-Service deployment** (`client` Vite frontend + `server` Express backend on one domain) via [vercel.json](vercel.json).
 
 1. **Create a MongoDB Atlas database** (free M0 cluster) and allow network access (`0.0.0.0/0` in Atlas Network Access for Vercel serverless IPs).
 2. **Push this repository to GitHub** (ensure `.env` files are never committed; `.gitignore` already excludes them).
 3. **Import the root repository in Vercel**:
-   - Framework Preset: **Other** (Vercel reads `vercel.json` automatically).
    - Root Directory: `.` (repository root).
+   - Vercel automatically detects the `client` (Vite) and `server` (Express) services from [vercel.json](vercel.json).
 4. **Add Environment Variables in Vercel Project Settings**:
    - `MONGO_URI` = your MongoDB Atlas connection string
    - `JWT_SECRET` = a long random secret string
    - `JWT_EXPIRES_IN` = `7d`
    - Optional: `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`
    - Optional: `OLLAMA_URL`, `OLLAMA_MODEL` (if unreachable from Vercel, the app automatically uses its grounded template fallback)
+   - Do **not** set `VITE_API_URL` on Vercel so the frontend defaults to `/api` on the same domain.
 5. **Deploy**! Both your frontend (`/`) and backend (`/api/*`) will be served from your Vercel URL, and the initial dataset will seed automatically on the first request.
 
 ---
